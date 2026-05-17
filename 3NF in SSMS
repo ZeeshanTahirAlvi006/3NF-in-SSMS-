@@ -1,0 +1,80 @@
+create table Enrollment(
+StudentId int not null,
+CourseCode varchar(10) not null,
+StudentName varchar(100),
+CourseTitle varchar(100),
+InstructorName varchar(100),
+InstructorOffice varchar(100)
+)
+INSERT INTO Enrollment (StudentId, CourseCode, StudentName, CourseTitle, InstructorName, InstructorOffice)
+VALUES 
+    (1, 'CS101', 'Ahmed Khan', 'Intro to Computer Science', 'Dr. Ali', 'Room 304'),
+    (2, 'MATH201', 'Sara Ahmed', 'Calculus I', 'Prof. Fatima', 'Room 210'),
+    (3, 'PHY105', 'Zainab Tariq', 'Physics for Engineers', 'Dr. Usman', 'Lab 4'),
+    (4, 'CS101', 'Bilal Hassan', 'Intro to Computer Science', 'Dr. Ali', 'Room 304'),
+    (5, 'ENG101', 'Ayesha Malik', 'English Composition', 'Dr. Smith', 'Room 102'),
+    (6, 'CS202', 'Omar Farooq', 'Data Structures', 'Dr. Raza', 'Room 308'),
+    (1, 'MATH201', 'Ahmed Khan', 'Calculus I', 'Prof. Fatima', 'Room 210'),
+    (7, 'MGT301', 'Hira Nawaz', 'Principles of Management', 'Dr. Kamran', 'Room 405'),
+    (8, 'PHY105', 'Saad Ali', 'Physics for Engineers', 'Dr. Usman', 'Lab 4'),
+    (9, 'CS202', 'Fatima Noor', 'Data Structures', 'Dr. Raza', 'Room 308');
+select * from EnrollmentNew
+
+create table EnrollmentNew(
+StudentId int not null,
+CourseCode varchar(10) not null,
+StudentName varchar(100),
+CourseTitle varchar(100),
+InstructorName varchar(100),
+InstructorOffice varchar(100)
+primary key (StudentId, CourseCode)
+)
+insert into EnrollmentNew
+select * from Enrollment
+drop table Enrollment
+exec sp_rename 'EnrollmentNew','Enrollment'
+select * from Enrollment
+
+create table Student(
+    StudentId int not null primary key,
+    StudentName varchar(100) not null
+)
+insert into Student
+select distinct StudentId,StudentName from Enrollment 
+create table Course(
+CourseCode varchar(10) not null primary key,
+CourseTitle varchar(100) not null unique,
+InstructorName varchar(100),
+InstructorOffice varchar(100)
+)
+insert into Course
+select distinct CourseCode , CourseTitle , InstructorName , InstructorOffice from Enrollment
+select * from Student
+select * from Course
+
+create table InstructorNew(
+InstructorId int primary key identity(1,1),
+InstructorName varchar(100) not null,
+InstructorOffice varchar(100) not null
+)
+insert into InstructorNew(InstructorName,InstructorOffice)
+select distinct InstructorName,InstructorOffice from Course
+drop table Instructor
+exec sp_rename 'InstructorNew','Instructor'
+select * from Instructor
+
+create table CourseNew(
+CourseCode varchar(100) not null primary key,
+CourseTitle varchar(100) not null,
+InstructorId int references Instructor(InstructorId)
+)
+insert into CourseNew
+select distinct c.CourseCode , c.CourseTitle , i.InstructorId from Course c
+inner join Instructor i on c.InstructorName = i.InstructorName
+select * from CourseNew
+select * from Course
+select * from Instructor
+drop table Course
+exec sp_rename 'CourseNew','Course'
+drop table Enrollment
+
